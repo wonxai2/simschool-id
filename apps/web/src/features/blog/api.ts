@@ -121,8 +121,9 @@ export function updateWebsiteSettings(
   return api.put<WebsiteSettingsResponse>('/blog/settings', body);
 }
 
-export function getDefaultPublicWebsiteHome() {
-  return api.get<PublicWebsiteHome>('/public/blog/home');
+export async function getDefaultPublicWebsiteHome() {
+  const home = await api.get<PublicWebsiteHome | { school: null }>('/public/blog/home');
+  return home.school === null ? null : home;
 }
 
 export function getPublicWebsiteHome(schoolSlug: string) {

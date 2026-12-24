@@ -47,6 +47,11 @@ describe('blog module admin & public API (T10.2 & T10.3)', () => {
     await disconnectTestPrisma();
   });
 
+  it('distinguishes an empty default home from an unknown school', async () => {
+    await api().get('/api/public/blog/home').expect(200, { school: null });
+    await api().get('/api/public/blog/unknown/home').expect(404);
+  });
+
   it('supports admin CRUD, publish/archive, draft-only delete, RBAC, and public isolation', async () => {
     const schoolA = await createSchool({ name: 'SMK Blog A', modules: ['core', 'blog'] });
     const schoolB = await createSchool({ name: 'SMK Blog B', modules: ['core', 'blog'] });
@@ -173,6 +178,8 @@ describe('blog module admin & public API (T10.2 & T10.3)', () => {
 
     await api().post(`/api/blog/posts/${post.id}/publish`).set('Cookie', adminA).expect(200);
 
+    const defaultHome = await api().get('/api/public/blog/home').expect(200);
+    expect(defaultHome.body.school.slug).toBe('smk-blog-a');
     const homeRes = await api().get('/api/public/blog/smk-blog-a/home').expect(200);
     const homeBody = homeRes.body as {
       school: { slug: string };

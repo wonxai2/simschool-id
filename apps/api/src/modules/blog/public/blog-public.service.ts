@@ -125,7 +125,9 @@ export class BlogPublicService {
     return { slug: school.slug };
   }
 
-  async getDefaultPublicHome(visitorHash: string | null = null): Promise<PublicWebsiteHome> {
+  async getDefaultPublicHome(
+    visitorHash: string | null = null,
+  ): Promise<PublicWebsiteHome | { school: null }> {
     const now = new Date();
     const school = await this.prisma.school.findFirst({
       where: {
@@ -145,7 +147,7 @@ export class BlogPublicService {
       orderBy: { createdAt: 'asc' },
     });
     if (!school?.slug) {
-      throw new NotFoundException('Website sekolah tidak ditemukan');
+      return { school: null };
     }
     return this.getPublicHome(school.slug, visitorHash);
   }

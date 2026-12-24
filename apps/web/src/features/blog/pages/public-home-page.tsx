@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Navigate } from 'react-router';
 
 import { ErrorView } from '@/components/error-view';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -108,6 +109,10 @@ export function Component() {
         </div>
       </div>
     );
+  }
+
+  if (!schoolSlug && !error && data === null) {
+    return <Navigate to="/login" replace />;
   }
 
   if (error || !data) {
